@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Registro de Vuelos</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Registro de Vuelos Regionales</h1>
+        <p class="subtitle">Panel de administración de operaciones aéreas</p>
+      </div>
+      <button id="btnNuevoVuelo" class="btn btn-primary">+ Nuevo Vuelo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertContainer" class="alert hidden" role="alert"></div>
+
+    <section aria-label="Estadísticas de vuelos" class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Total Vuelos</span>
+        <strong id="statTotal" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card stat-programado">
+        <span class="stat-label">Programados</span>
+        <strong id="statProgramados" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card stat-en-vuelo">
+        <span class="stat-label">En Vuelo</span>
+        <strong id="statEnVuelo" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card stat-aterrizado">
+        <span class="stat-label">Aterrizados</span>
+        <strong id="statAterrizados" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card stat-cancelado">
+        <span class="stat-label">Cancelados</span>
+        <strong id="statCancelados" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Precio Promedio</span>
+        <strong id="statPrecioPromedio" class="stat-value">$0.00</strong>
+      </article>
+    </section>
+
+    <section id="formSection" class="card hidden" aria-label="Formulario de vuelo">
+      <div class="card-header">
+        <h2 id="formTitle">Registrar Nuevo Vuelo</h2>
+        <button id="btnCerrarForm" type="button" class="btn btn-secondary btn-sm">Cerrar</button>
+      </div>
+      <form id="vueloForm" novalidate>
+        <input type="hidden" id="vueloId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="numero_vuelo">Número de Vuelo *</label>
+            <input type="text" id="numero_vuelo" name="numero_vuelo" maxlength="6" placeholder="Ej. AR1001" required />
+            <small class="hint">Formato: 2 letras y 4 dígitos (AA1234)</small>
+          </div>
+
+          <div class="form-group">
+            <label for="aerolinea">Aerolínea *</label>
+            <input type="text" id="aerolinea" name="aerolinea" maxlength="60" placeholder="Ej. AeroAndes Regional" required />
+          </div>
+
+          <div class="form-group">
+            <label for="origen">Origen (IATA) *</label>
+            <input type="text" id="origen" name="origen" maxlength="3" placeholder="Ej. UIO" required />
+          </div>
+
+          <div class="form-group">
+            <label for="destino">Destino (IATA) *</label>
+            <input type="text" id="destino" name="destino" maxlength="3" placeholder="Ej. GYE" required />
+          </div>
+
+          <div class="form-group">
+            <label for="fecha_salida">Fecha y Hora de Salida *</label>
+            <input type="datetime-local" id="fecha_salida" name="fecha_salida" required />
+          </div>
+
+          <div class="form-group">
+            <label for="fecha_llegada">Fecha y Hora de Llegada *</label>
+            <input type="datetime-local" id="fecha_llegada" name="fecha_llegada" required />
+          </div>
+
+          <div class="form-group">
+            <label for="estado">Estado *</label>
+            <select id="estado" name="estado" required>
+              <option value="programado">Programado</option>
+              <option value="en_vuelo">En vuelo</option>
+              <option value="aterrizado">Aterrizado</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="capacidad">Capacidad (pasajeros) *</label>
+            <input type="number" id="capacidad" name="capacidad" min="1" step="1" placeholder="Ej. 120" required />
+          </div>
+
+          <div class="form-group">
+            <label for="precio_base">Precio Base ($) *</label>
+            <input type="number" id="precio_base" name="precio_base" min="0" step="0.01" placeholder="Ej. 89.50" required />
+          </div>
+        </div>
+
+        <div id="formErrors" class="form-errors hidden"></div>
+
+        <div class="form-actions">
+          <button type="button" id="btnCancelarForm" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="btnGuardar" class="btn btn-primary">Guardar Vuelo</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Filtros de búsqueda">
+      <div class="card-header">
+        <h2>Buscar y Filtrar Vuelos</h2>
+      </div>
+      <form id="filtrosForm" class="filters-grid">
+        <div class="form-group">
+          <label for="filtroOrigen">Origen (IATA)</label>
+          <input type="text" id="filtroOrigen" maxlength="3" placeholder="UIO" />
+        </div>
+        <div class="form-group">
+          <label for="filtroDestino">Destino (IATA)</label>
+          <input type="text" id="filtroDestino" maxlength="3" placeholder="GYE" />
+        </div>
+        <div class="form-group">
+          <label for="filtroEstado">Estado</label>
+          <select id="filtroEstado">
+            <option value="">Todos</option>
+            <option value="programado">Programado</option>
+            <option value="en_vuelo">En vuelo</option>
+            <option value="aterrizado">Aterrizado</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filtroFechaInicio">Desde</label>
+          <input type="date" id="filtroFechaInicio" />
+        </div>
+        <div class="form-group">
+          <label for="filtroFechaFin">Hasta</label>
+          <input type="date" id="filtroFechaFin" />
+        </div>
+        <div class="form-group">
+          <label for="filtroOrden">Orden por salida</label>
+          <select id="filtroOrden">
+            <option value="ASC">Más próximos primero</option>
+            <option value="DESC">Más lejanos primero</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+          <button type="button" id="btnLimpiarFiltros" class="btn btn-secondary">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Listado de vuelos">
+      <div class="card-header">
+        <h2>Listado de Vuelos</h2>
+        <span id="totalResultados" class="badge-count">0 registros</span>
+      </div>
+
+      <div id="loadingSpinner" class="spinner-container hidden">
+        <div class="spinner"></div>
+        <span>Cargando vuelos...</span>
+      </div>
+
+      <div class="table-responsive">
+        <table id="tablaVuelos">
+          <thead>
+            <tr>
+              <th>Vuelo</th>
+              <th>Aerolínea</th>
+              <th>Ruta</th>
+              <th>Salida</th>
+              <th>Llegada</th>
+              <th>Estado</th>
+              <th>Capacidad</th>
+              <th>Precio</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="vuelosBody"></tbody>
+        </table>
+      </div>
+
+      <div id="paginacion" class="pagination">
+        <button id="btnPrevPage" class="btn btn-secondary btn-sm" type="button">Anterior</button>
+        <span id="infoPagina">Página 1 de 1</span>
+        <button id="btnNextPage" class="btn btn-secondary btn-sm" type="button">Siguiente</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="deleteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <h3 id="modalTitle">Confirmar eliminación</h3>
+      <p id="modalMessage">¿Está seguro de eliminar este vuelo?</p>
+      <div class="modal-actions">
+        <button id="btnCancelDelete" type="button" class="btn btn-secondary">Cancelar</button>
+        <button id="btnConfirmDelete" type="button" class="btn btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

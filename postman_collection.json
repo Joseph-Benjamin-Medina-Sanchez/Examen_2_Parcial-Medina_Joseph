@@ -1,0 +1,291 @@
+{
+  "info": {
+    "name": "API de Registro de Vuelos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "createdVueloId",
+      "value": "11",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar vuelos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Retorna arreglo de vuelos y paginacion', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.vuelos).to.be.an('array');",
+              "  pm.expect(json.paginacion).to.be.an('object');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vuelos?orden=ASC&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos"],
+          "query": [
+            { "key": "orden", "value": "ASC" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Filtrar vuelos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Filtra por origen y estado', function () {",
+              "  const json = pm.response.json();",
+              "  json.vuelos.forEach(function (v) {",
+              "    pm.expect(v.origen).to.eql('UIO');",
+              "    pm.expect(v.estado).to.eql('programado');",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vuelos?origen=UIO&estado=programado&fecha_inicio=2026-12-21&fecha_fin=2026-12-30",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos"],
+          "query": [
+            { "key": "origen", "value": "UIO" },
+            { "key": "estado", "value": "programado" },
+            { "key": "fecha_inicio", "value": "2026-12-21" },
+            { "key": "fecha_fin", "value": "2026-12-30" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Obtener estadisticas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Retorna resumen estadistico', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.total_vuelos).to.be.a('number');",
+              "  pm.expect(json.por_estado).to.be.an('object');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/estadisticas",
+          "host": ["{{baseUrl}}"],
+          "path": ["estadisticas"]
+        }
+      }
+    },
+    {
+      "name": "Obtener vuelo por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Retorna vuelo con id 1', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.vuelo.id).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vuelos/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos", "1"]
+        }
+      }
+    },
+    {
+      "name": "Crear vuelo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201 Created', function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "if (json.vuelo && json.vuelo.id) {",
+              "  pm.collectionVariables.set('createdVueloId', String(json.vuelo.id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_vuelo\": \"AR7788\",\n  \"aerolinea\": \"AeroAndes Regional\",\n  \"origen\": \"UIO\",\n  \"destino\": \"CUE\",\n  \"fecha_salida\": \"2026-12-29T10:00:00\",\n  \"fecha_llegada\": \"2026-12-29T10:55:00\",\n  \"estado\": \"programado\",\n  \"capacidad\": 100,\n  \"precio_base\": 85.00\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/vuelos",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos"]
+        }
+      }
+    },
+    {
+      "name": "Validar duplicado numero_vuelo (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409 Conflict', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_vuelo\": \"AR7788\",\n  \"aerolinea\": \"AeroAndes Regional\",\n  \"origen\": \"UIO\",\n  \"destino\": \"CUE\",\n  \"fecha_salida\": \"2026-12-29T10:00:00\",\n  \"fecha_llegada\": \"2026-12-29T10:55:00\",\n  \"estado\": \"programado\",\n  \"capacidad\": 100,\n  \"precio_base\": 85.00\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/vuelos",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos"]
+        }
+      }
+    },
+    {
+      "name": "Validar datos invalidos (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400 Bad Request', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_vuelo\": \"MAL\",\n  \"aerolinea\": \"Test\",\n  \"origen\": \"UIO\",\n  \"destino\": \"UIO\",\n  \"fecha_salida\": \"2026-12-29T12:00:00\",\n  \"fecha_llegada\": \"2026-12-29T10:00:00\",\n  \"estado\": \"programado\",\n  \"capacidad\": 0,\n  \"precio_base\": -10\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/vuelos",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos"]
+        }
+      }
+    },
+    {
+      "name": "Actualizar vuelo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Estado actualizado', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.vuelo.estado).to.eql('en_vuelo');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_vuelo\": \"AR7788\",\n  \"aerolinea\": \"AeroAndes Regional\",\n  \"origen\": \"UIO\",\n  \"destino\": \"CUE\",\n  \"fecha_salida\": \"2026-12-29T10:00:00\",\n  \"fecha_llegada\": \"2026-12-29T11:00:00\",\n  \"estado\": \"en_vuelo\",\n  \"capacidad\": 105,\n  \"precio_base\": 88.00\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/vuelos/{{createdVueloId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos", "{{createdVueloId}}"]
+        }
+      }
+    },
+    {
+      "name": "Eliminar vuelo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vuelos/{{createdVueloId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["vuelos", "{{createdVueloId}}"]
+        }
+      }
+    }
+  ]
+}
