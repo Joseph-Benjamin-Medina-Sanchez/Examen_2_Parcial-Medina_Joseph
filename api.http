@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:3000/api
+
+###
+GET {{baseUrl}}/vuelos?orden=ASC&page=1&limit=10
+
+###
+GET {{baseUrl}}/vuelos?origen=UIO&estado=programado&fecha_inicio=2026-12-21&fecha_fin=2026-12-30
+
+###
+GET {{baseUrl}}/estadisticas
+
+###
+GET {{baseUrl}}/vuelos/1
+
+###
+POST {{baseUrl}}/vuelos
+Content-Type: application/json
+
+{
+  "numero_vuelo": "AR7788",
+  "aerolinea": "AeroAndes Regional",
+  "origen": "UIO",
+  "destino": "CUE",
+  "fecha_salida": "2026-12-29T10:00:00",
+  "fecha_llegada": "2026-12-29T10:55:00",
+  "estado": "programado",
+  "capacidad": 100,
+  "precio_base": 85.00
+}
+
+###
+PUT {{baseUrl}}/vuelos/1
+Content-Type: application/json
+
+{
+  "numero_vuelo": "AR1001",
+  "aerolinea": "AeroAndes Regional",
+  "origen": "UIO",
+  "destino": "GYE",
+  "fecha_salida": "2026-12-22T06:30:00",
+  "fecha_llegada": "2026-12-22T07:30:00",
+  "estado": "en_vuelo",
+  "capacidad": 120,
+  "precio_base": 91.00
+}
+
+###
+DELETE {{baseUrl}}/vuelos/11
